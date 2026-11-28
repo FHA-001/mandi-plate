@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------
+   DESIGN TOKENS. Brand: white (major), black, yellow.
+   The yellow below is PROVISIONAL: replace --sun with the exact
+   brand yellow once confirmed. Format is "R G B" (no commas).
+---------------------------------------------------------------- */
+:root {
+  --paper: 255 255 255;
+  --soft: 249 247 240;
+  --ink: 17 17 17;
+  --sun: 255 204 0;
+}
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  background-color: rgb(var(--paper));
+  color: rgb(var(--ink));
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgb(var(--sun)); color: rgb(var(--ink)); }
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+
+  /* Headlines: poster-style condensed type (single weight, so never bold it) */
+  .font-display { font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.95; }
+
+  /* Frosted glass (used on the navbar and filter bar over a bright page) */
+  .glass { @apply border border-ink/10 bg-white/70 backdrop-blur-md; }
+  .glass-strong { @apply border border-ink/10 bg-white/85 backdrop-blur-xl; }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink px-6 py-3 text-sm font-semibold transition duration-200
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper;
+  }
+  .btn-primary { @apply bg-sun text-ink shadow-[3px_3px_0_0_#111] hover:translate-x-px hover:translate-y-px hover:shadow-[2px_2px_0_0_#111]; }
+  .btn-dark { @apply bg-ink text-sun hover:bg-ink/90; }
+  .btn-outline { @apply bg-paper text-ink hover:bg-sun; }
+
+  .eyebrow { @apply inline-block rounded-sm bg-sun px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-ink; }
+  .section { @apply py-20 sm:py-28; }
+
+  /* Black & yellow hazard stripes: brand accent */
+  .stripes {
+    background-image: repeating-linear-gradient(-45deg, rgb(var(--ink)) 0 12px, rgb(var(--sun)) 12px 24px);
+  }
+
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.animate-marquee { animation: marquee 32s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .animate-marquee { animation: none; } }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass-strong { background-color: rgb(var(--paper) / 0.97); }
+}
