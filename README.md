@@ -1,6 +1,6 @@
 # The Mandi Plate: Ordering & Pickup Platform
 
-Phase 2: project foundation, bright black/white/yellow design system, public homepage and menu page (read-only).
+Phase 3: public site + staff admin (login, menu, categories, photo/video upload, settings, staff roles).
 
 ## 1. Run it locally
 1. Install Node.js 20 or newer (https://nodejs.org).
@@ -25,3 +25,9 @@ If you see "permission denied for table", run `03_grants.sql` once in the Supaba
 - Fonts: `src/app/layout.tsx` (Anton for headlines, Figtree for text).
 - Copy/text: `src/config/content.ts`. Media paths: `src/config/media.ts`.
 - Sample meals only show in development when the database has no meals. Never in production.
+
+## Admin (Phase 3)
+- Go to `/admin` and sign in with the admin user you created in Supabase.
+- Menu seed: run `04_seed_menu.sql` once in the Supabase SQL Editor, then review prices in /admin/menu.
+- Photos/videos upload from the meal form straight to the public `media` bucket (admins only).
+- Needs `03_grants.sql` to have been run.

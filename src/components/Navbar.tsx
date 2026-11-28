@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -36,8 +37,8 @@ export function Navbar({ name, whatsapp }: { name: string; whatsapp: string | nu
             scrolled ? 'glass-strong border-ink/15 shadow-[0_8px_30px_rgba(0,0,0,0.08)]' : 'border-transparent',
           )}
         >
-          <Link href="/" onClick={() => setOpen(false)} className="font-display text-2xl leading-none sm:text-3xl">
-            {name}<span className="ml-0.5 inline-block h-2 w-2 bg-sun align-baseline" />
+          <Link href="/" onClick={() => setOpen(false)} aria-label={`${name} home`} className="flex items-center">
+            <Image src="/brand/logo.png" alt={name} width={140} height={63} priority className="h-10 w-auto sm:h-11" />
           </Link>
 
           <ul className="hidden items-center gap-8 md:flex">

@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { Instagram, MapPin, Phone } from 'lucide-react';
 import { NAV_LINKS } from '@/config/content';
@@ -10,7 +11,7 @@ export function Footer({ s }: { s: PublicSettings }) {
       <div className="stripes h-3" />
       <div className="container-x grid gap-10 pb-24 pt-14 sm:pb-14 md:grid-cols-3">
         <div>
-          <p className="font-display text-4xl">{s.restaurant_name}</p>
+          <Image src="/brand/logo.png" alt={s.restaurant_name} width={200} height={90} className="h-16 w-auto" />
           {s.tagline && <p className="mt-2 text-sm font-semibold text-ink/60">{s.tagline}</p>}
           <p className="mt-4 text-sm text-ink/50">Order online · Pickup only</p>
         </div>

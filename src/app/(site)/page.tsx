@@ -41,7 +41,7 @@ export default async function HomePage() {
         <div className="container-x">
           <Reveal className="mb-10 max-w-2xl">
             <p className="eyebrow">The menu</p>
-            <h2 className="font-display mt-4 text-5xl sm:text-7xl">Popular right now</h2>
+            <h2 className="font-display mt-4 text-5xl sm:text-7xl">From our menu</h2>
             {useSample && (
               <p className="mt-3 rounded-xl border-2 border-dashed border-ink/30 bg-sun/30 px-4 py-2 text-sm font-semibold">
                 Development preview: showing sample meals. Add real meals in the admin dashboard.

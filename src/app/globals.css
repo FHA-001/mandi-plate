@@ -4,14 +4,13 @@
 
 /* ---------------------------------------------------------------
    DESIGN TOKENS. Brand: white (major), black, yellow.
-   The yellow below is PROVISIONAL: replace --sun with the exact
-   brand yellow once confirmed. Format is "R G B" (no commas).
+   --sun is the exact yellow sampled from the logo (#FCF000). Format is "R G B" (no commas).
 ---------------------------------------------------------------- */
 :root {
   --paper: 255 255 255;
   --soft: 249 247 240;
   --ink: 17 17 17;
-  --sun: 255 204 0;
+  --sun: 252 240 0;
 }
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -43,6 +42,8 @@ body {
   .btn-dark { @apply bg-ink text-sun hover:bg-ink/90; }
   .btn-outline { @apply bg-paper text-ink hover:bg-sun; }
 
+  .input { @apply w-full rounded-xl border-2 border-ink/20 bg-paper px-4 py-2.5 text-sm transition focus:border-ink focus:outline-none; }
+  .label { @apply mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink/70; }
   .eyebrow { @apply inline-block rounded-sm bg-sun px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-ink; }
   .section { @apply py-20 sm:py-28; }
 

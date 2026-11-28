@@ -5,6 +5,7 @@ import type { MenuItem } from '@/types';
 
 export function DishCard({ item }: { item: MenuItem }) {
   const soldOut = !item.is_available;
+  const hasVariants = item.option_groups?.some((g) => g.required && g.options.some((o) => o.price_kobo > 0));
   return (
     <article className="group h-full overflow-hidden rounded-3xl border border-ink/10 bg-paper transition duration-300 hover:-translate-y-1 hover:border-ink hover:shadow-[5px_5px_0_0_#111]">
       <div className="relative aspect-[4/3] overflow-hidden bg-soft">
@@ -26,7 +27,7 @@ export function DishCard({ item }: { item: MenuItem }) {
           )}
           {soldOut && <span className="rounded-full border border-ink bg-paper px-3 py-1 text-[11px] font-bold uppercase tracking-wide">Sold out</span>}
         </div>
-        <p className="absolute bottom-3 right-3 rounded-full bg-ink px-3 py-1 text-sm font-bold text-sun">{formatNaira(item.price_kobo)}</p>
+        <p className="absolute bottom-3 right-3 rounded-full bg-ink px-3 py-1 text-sm font-bold text-sun">{hasVariants ? 'From ' : ''}{formatNaira(item.price_kobo)}</p>
       </div>
       <div className="p-5">
         <h3 className="font-display text-2xl leading-tight">{item.name}</h3>
