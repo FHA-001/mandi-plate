@@ -24,7 +24,7 @@ export default async function MenuAdmin() {
     sb.from('menu_items').select('*').order('sort_order').order('name'),
     sb.from('categories').select('*').order('sort_order'),
   ]);
-  const catName = new Map((cats as Category[] | null)?.map((c) => [c.id, c.name]));
+  const catName = new Map(((cats ?? []) as Category[]).map((c) => [c.id, c.name] as [string, string]));
   const list = (items ?? []) as MenuItem[];
 
   return (

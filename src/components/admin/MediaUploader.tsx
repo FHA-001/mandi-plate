@@ -17,7 +17,7 @@ export function MediaUploader({
     const max = 1600; const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
     c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
-    return await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('resize failed'))), 'image/webp', 0.82));
+    return await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('resize failed'))), 'image/webp', 0.82));
   }
 
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
