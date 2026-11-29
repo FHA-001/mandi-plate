@@ -46,8 +46,8 @@ export function OptionGroupsEditor({ initial }: { initial: OptionGroup[] }) {
             <div className="mt-4 space-y-2">
               {g.options.map((o, k) => (
                 <div key={k} className="flex items-center gap-2">
-                  <input className="input" value={o.name} placeholder="Choice (e.g. Lamb)" onChange={(e) => upO(i, k, { name: e.target.value })} />
-                  <div className="flex w-40 shrink-0 items-center gap-1">
+                  <input className="input min-w-0" value={o.name} placeholder="Choice (e.g. Lamb)" onChange={(e) => upO(i, k, { name: e.target.value })} />
+                  <div className="flex w-28 shrink-0 items-center gap-1 sm:w-40">
                     <span className="text-sm font-bold">+₦</span>
                     <input className="input" inputMode="decimal" value={o.naira} onChange={(e) => upO(i, k, { naira: e.target.value })} aria-label="Extra price in naira" />
                   </div>

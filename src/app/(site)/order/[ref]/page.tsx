@@ -59,7 +59,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       {!cancelled && status !== 'completed' && <AutoRefresh />}
 
       <p className="eyebrow">Order reference</p>
-      <h1 className="font-display mt-4 break-all text-6xl sm:text-7xl">{ref}</h1>
+      <h1 className="font-display mt-4 break-all text-5xl sm:text-7xl">{ref}</h1>
       <p className="mt-2 text-sm text-ink/60">Keep this reference. You will need it if you contact us.</p>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">

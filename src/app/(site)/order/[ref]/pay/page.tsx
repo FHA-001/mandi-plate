@@ -28,7 +28,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
     <section className="container-x pb-28 pt-32 sm:pt-40">
       {sp.new && <ClearCartOnMount />}
       <p className="eyebrow">Step 2 of 2 · Pay</p>
-      <h1 className="font-display mt-4 text-6xl sm:text-7xl">Pay by bank transfer</h1>
+      <h1 className="font-display mt-4 text-5xl sm:text-7xl">Pay by bank transfer</h1>
       {o.expires_at && (
         <p className="mt-3 inline-block rounded-full border-2 border-ink bg-sun px-4 py-1.5 text-sm font-bold">
           Pay and upload your receipt within <Countdown expiresAt={o.expires_at} /> or your order will be cancelled
@@ -39,17 +39,17 @@ export default async function PayPage({ params, searchParams }: { params: Promis
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <div className="space-y-4 rounded-3xl border-2 border-ink bg-paper p-6">
           <h2 className="font-display text-3xl">1. Send this exact amount</h2>
-          <p className="font-display text-6xl">{formatNaira(o.total_kobo)}</p>
+          <p className="font-display text-5xl sm:text-6xl">{formatNaira(o.total_kobo)}</p>
           {ready ? (
             <dl className="space-y-3 text-sm">
               {[['Bank', s!.bank_name], ['Account name', s!.bank_account_name], ['Account number', s!.bank_account_number]].map(([k, v]) => (
                 <div key={k} className="flex items-center justify-between gap-3 rounded-xl bg-soft p-3">
-                  <div><dt className="text-xs font-bold uppercase tracking-wider text-ink/60">{k}</dt><dd className="mt-0.5 text-lg font-bold">{v}</dd></div>
+                  <div className="min-w-0"><dt className="text-xs font-bold uppercase tracking-wider text-ink/60">{k}</dt><dd className="mt-0.5 break-words text-lg font-bold">{v}</dd></div>
                   <CopyButton value={String(v)} label={k} />
                 </div>
               ))}
               <div className="flex items-center justify-between gap-3 rounded-xl bg-sun/50 p-3">
-                <div><dt className="text-xs font-bold uppercase tracking-wider text-ink/60">Put this in the transfer narration</dt><dd className="mt-0.5 text-lg font-bold">{ref}</dd></div>
+                <div className="min-w-0"><dt className="text-xs font-bold uppercase tracking-wider text-ink/60">Put this in the transfer narration</dt><dd className="mt-0.5 break-all text-lg font-bold">{ref}</dd></div>
                 <CopyButton value={ref} label="order reference" />
               </div>
             </dl>

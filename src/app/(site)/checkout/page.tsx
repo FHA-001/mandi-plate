@@ -10,7 +10,7 @@ export default async function CheckoutPage() {
   return (
     <section className="container-x pb-28 pt-32 sm:pt-40">
       <p className="eyebrow">Almost there</p>
-      <h1 className="font-display mt-4 text-6xl sm:text-7xl">Checkout</h1>
+      <h1 className="font-display mt-4 text-5xl sm:text-7xl">Checkout</h1>
       <div className="mt-10"><CheckoutForm s={settings} /></div>
     </section>
   );

@@ -24,12 +24,12 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     <div className="min-h-svh bg-soft">
       <header className="border-b-2 border-ink bg-paper">
         <div className="stripes h-2" />
-        <div className="container-x flex items-center justify-between gap-4 py-3">
+        <div className="container-x flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
           <Link href="/admin" className="flex items-center gap-3">
             <Image src="/brand/logo.png" alt="The Mandi Plate" width={90} height={41} className="h-9 w-auto" />
             <span className="hidden rounded-sm bg-ink px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-sun sm:inline">Admin</span>
           </Link>
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
             <span className="hidden text-ink/60 sm:inline">{profile.email} · {profile.role}</span>
             <InstallButton />
             <Link href="/" target="_blank" className="font-semibold hover:underline">View site</Link>
