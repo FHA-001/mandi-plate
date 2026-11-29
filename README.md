@@ -36,3 +36,8 @@ If you see "permission denied for table", run `03_grants.sql` once in the Supaba
 - Needs `SUPABASE_SECRET_KEY` in `.env.local` AND in Vercel (server only, never share it).
 - Customers: tap a dish > cart > /checkout > /order/MP-XXXXXXXX/pay (bank transfer) > upload receipt > "I've paid".
 - Orders and receipts are stored in the `orders` table and the private `receipts` bucket (admin order screen comes in Phase 7).
+
+## Staff orders (Phase 7) and app install (PWA)
+- /admin/orders: live board (Supabase Realtime), sound alert, confirm/reject payment receipts, move orders through the kitchen.
+- Staff can install it: Android Chrome > Install app; iPhone Safari > Share > Add to Home Screen.
+- Closed-app push notifications are the next phase (needs VAPID keys).

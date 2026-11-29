@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Anton, Figtree } from 'next/font/google';
 import './globals.css';
+import { RegisterSW } from '@/components/RegisterSW';
 
 const display = Anton({ weight: '400', subsets: ['latin'], variable: '--font-display', display: 'swap' });
 const sans = Figtree({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
@@ -17,14 +18,15 @@ export const metadata: Metadata = {
     description: 'Order Indian and Arabian meals online and pick them up in Abuja.',
   },
   twitter: { card: 'summary_large_image' },
+  appleWebApp: { capable: true, title: 'Mandi Plate', statusBarStyle: 'default' },
 };
 
-export const viewport: Viewport = { themeColor: '#FFFFFF', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#FCF000', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
-      <body>{children}</body>
+      <body>{children}<RegisterSW /></body>
     </html>
   );
 }

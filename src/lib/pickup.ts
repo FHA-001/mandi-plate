@@ -64,3 +64,10 @@ export function formatLagos(iso: string) {
     timeZone: 'Africa/Lagos', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true,
   }).format(new Date(iso));
 }
+
+/** Start of a day in Abuja time (00:00 at UTC+1). offsetDays=0 is today, 7 is a week ago. */
+export function lagosDayStart(offsetDays = 0) {
+  const p = lagosParts(new Date());
+  const base = new Date(Date.UTC(p.y, p.m - 1, p.d - offsetDays));
+  return at(base.getUTCFullYear(), base.getUTCMonth() + 1, base.getUTCDate(), 0);
+}

@@ -3,8 +3,9 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { requireStaff } from '@/lib/auth';
 import { signOut } from '../login/actions';
+import { InstallButton } from '@/components/admin/InstallButton';
 
-export const metadata: Metadata = { title: { default: 'Admin', template: '%s | Admin' }, robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: { default: 'Admin', template: '%s | Admin' }, robots: { index: false, follow: false }, manifest: '/admin/manifest.webmanifest', appleWebApp: { capable: true, title: 'Mandi Admin', statusBarStyle: 'default' } };
 export const dynamic = 'force-dynamic';
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
@@ -30,6 +31,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </Link>
           <div className="flex items-center gap-3 text-sm">
             <span className="hidden text-ink/60 sm:inline">{profile.email} · {profile.role}</span>
+            <InstallButton />
             <Link href="/" target="_blank" className="font-semibold hover:underline">View site</Link>
             <form action={signOut}><button className="btn btn-outline !py-1.5">Sign out</button></form>
           </div>

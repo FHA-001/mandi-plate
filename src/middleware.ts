@@ -10,6 +10,7 @@ export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const isLogin = request.nextUrl.pathname === '/admin/login';
+  if (request.nextUrl.pathname === '/admin/manifest.webmanifest') return response; // must stay public for installing the app
   if (!url || !key) return isLogin ? response : NextResponse.redirect(new URL('/admin/login', request.url));
 
   const supabase = createServerClient(url, key, {
