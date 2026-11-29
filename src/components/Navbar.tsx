@@ -3,7 +3,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, MessageCircle, X } from 'lucide-react';
+import { Menu, MessageCircle, ShoppingBag, X } from 'lucide-react';
+import { useCart } from './cart/CartProvider';
 import { MagneticLink } from './MagneticLink';
 import { NAV_LINKS } from '@/config/content';
 import { cx, whatsappUrl } from '@/lib/format';
@@ -11,6 +12,7 @@ import { cx, whatsappUrl } from '@/lib/format';
 export function Navbar({ name, whatsapp }: { name: string; whatsapp: string | null }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { count, setOpen: openCart } = useCart();
   const wa = whatsappUrl(whatsapp, 'Hello! I would like to place an order.');
 
   useEffect(() => {
@@ -50,6 +52,11 @@ export function Navbar({ name, whatsapp }: { name: string; whatsapp: string | nu
           </ul>
 
           <div className="flex items-center gap-2">
+            <button type="button" onClick={() => openCart(true)} aria-label={`Open cart, ${count} item${count === 1 ? '' : 's'}`}
+              className="relative grid h-10 w-10 place-items-center rounded-full border-2 border-ink bg-paper transition hover:bg-sun">
+              <ShoppingBag size={18} />
+              {count > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[11px] font-bold text-sun">{count}</span>}
+            </button>
             <div className="hidden sm:block">
               <MagneticLink href="/menu" className="btn btn-primary !py-2">Order now</MagneticLink>
             </div>

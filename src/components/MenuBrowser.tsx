@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Search } from 'lucide-react';
 import { DishCard } from './DishCard';
+import { ItemSheet } from './cart/ItemSheet';
 import { cx } from '@/lib/format';
 import type { Category, MenuItem } from '@/types';
 
@@ -15,6 +16,7 @@ export function MenuBrowser({
   const uid = useId();
   const [active, setActive] = useState<string>('all');
   const [q, setQ] = useState('');
+  const [selected, setSelected] = useState<MenuItem | null>(null);
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -73,12 +75,14 @@ export function MenuBrowser({
               <motion.div key={item.id} layout
                 initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.3 }}>
-                <DishCard item={item} />
+                <DishCard item={item} onSelect={setSelected} />
               </motion.div>
             ))}
           </AnimatePresence>
         </motion.div>
       )}
+
+      {selected && <ItemSheet item={selected} onClose={() => setSelected(null)} />}
 
       {limit && items.length > limit && (
         <div className="mt-10 text-center">

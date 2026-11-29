@@ -1,6 +1,6 @@
 # The Mandi Plate: Ordering & Pickup Platform
 
-Phase 3: public site + staff admin (login, menu, categories, photo/video upload, settings, staff roles).
+Phase 5-6: customer ordering (cart, checkout, bank-transfer payment page, receipt upload, order tracking) on top of the admin.
 
 ## 1. Run it locally
 1. Install Node.js 20 or newer (https://nodejs.org).
@@ -31,3 +31,8 @@ If you see "permission denied for table", run `03_grants.sql` once in the Supaba
 - Menu seed: run `04_seed_menu.sql` once in the Supabase SQL Editor, then review prices in /admin/menu.
 - Photos/videos upload from the meal form straight to the public `media` bucket (admins only).
 - Needs `03_grants.sql` to have been run.
+
+## Ordering (Phase 5-6)
+- Needs `SUPABASE_SECRET_KEY` in `.env.local` AND in Vercel (server only, never share it).
+- Customers: tap a dish > cart > /checkout > /order/MP-XXXXXXXX/pay (bank transfer) > upload receipt > "I've paid".
+- Orders and receipts are stored in the `orders` table and the private `receipts` bucket (admin order screen comes in Phase 7).

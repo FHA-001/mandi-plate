@@ -19,7 +19,7 @@ export default async function MenuPage() {
     <section className="container-x pb-24 pt-32 sm:pt-40">
       <p className="eyebrow">Order for pickup</p>
       <h1 className="font-display mt-4 text-6xl sm:text-8xl">Our menu</h1>
-      <p className="mt-4 max-w-xl text-ink/65">Browse our dishes. Ordering and checkout are coming in the next build phase.</p>
+      <p className="mt-4 max-w-xl text-ink/65">Tap a dish to choose your options and add it to your order. Pickup only.</p>
       {useSample && (
         <p className="mt-4 rounded-xl border-2 border-dashed border-ink/30 bg-sun/30 px-4 py-2 text-sm font-semibold">
           Development preview: showing sample meals.

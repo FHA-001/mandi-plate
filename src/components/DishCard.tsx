@@ -1,13 +1,17 @@
 import Image from 'next/image';
-import { UtensilsCrossed } from 'lucide-react';
+import { Plus, UtensilsCrossed } from 'lucide-react';
 import { cx, formatNaira } from '@/lib/format';
 import type { MenuItem } from '@/types';
 
-export function DishCard({ item }: { item: MenuItem }) {
+export function DishCard({ item, onSelect }: { item: MenuItem; onSelect?: (item: MenuItem) => void }) {
   const soldOut = !item.is_available;
   const hasVariants = item.option_groups?.some((g) => g.required && g.options.some((o) => o.price_kobo > 0));
   return (
-    <article className="group h-full overflow-hidden rounded-3xl border border-ink/10 bg-paper transition duration-300 hover:-translate-y-1 hover:border-ink hover:shadow-[5px_5px_0_0_#111]">
+    <article className="group relative h-full overflow-hidden rounded-3xl border border-ink/10 bg-paper transition duration-300 hover:-translate-y-1 hover:border-ink hover:shadow-[5px_5px_0_0_#111]">
+      {onSelect && !soldOut && (
+        <button type="button" onClick={() => onSelect(item)} aria-label={`Choose ${item.name}`}
+          className="absolute inset-0 z-10 rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2" />
+      )}
       <div className="relative aspect-[4/3] overflow-hidden bg-soft">
         {item.image_url ? (
           <Image
@@ -29,9 +33,14 @@ export function DishCard({ item }: { item: MenuItem }) {
         </div>
         <p className="absolute bottom-3 right-3 rounded-full bg-ink px-3 py-1 text-sm font-bold text-sun">{hasVariants ? 'From ' : ''}{formatNaira(item.price_kobo)}</p>
       </div>
-      <div className="p-5">
-        <h3 className="font-display text-2xl leading-tight">{item.name}</h3>
-        {item.description && <p className="mt-2 line-clamp-2 text-sm text-ink/60">{item.description}</p>}
+      <div className="flex items-start justify-between gap-3 p-5">
+        <div>
+          <h3 className="font-display text-2xl leading-tight">{item.name}</h3>
+          {item.description && <p className="mt-2 line-clamp-2 text-sm text-ink/60">{item.description}</p>}
+        </div>
+        {onSelect && !soldOut && (
+          <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-ink bg-sun transition group-hover:bg-ink group-hover:text-sun"><Plus size={18} /></span>
+        )}
       </div>
     </article>
   );

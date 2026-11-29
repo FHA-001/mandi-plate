@@ -23,3 +23,11 @@ export type PublicSettings = {
   pickup_slot_minutes: number; service_fee_kobo: number;
   bank_transfer_enabled: boolean; pay_on_pickup_enabled: boolean;
 };
+
+export type CartPicks = Record<string, string[]>; // optionGroupId -> chosen option ids
+export type CartLine = {
+  key: string; itemId: string; name: string; image_url: string | null;
+  quantity: number; unit_kobo: number; picks: CartPicks; optionLabels: string[];
+};
+export type OrderStatus = 'pending' | 'confirmed' | 'preparing' | 'ready' | 'completed' | 'cancelled';
+export type PaymentStatus = 'awaiting_payment' | 'receipt_submitted' | 'paid' | 'rejected' | 'pay_on_pickup' | 'expired';

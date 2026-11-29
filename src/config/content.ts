@@ -4,6 +4,7 @@ export const NAV_LINKS = [
   { href: '/menu', label: 'Menu' },
   { href: '/#story', label: 'Our Story' },
   { href: '/#visit', label: 'Visit' },
+  { href: '/track', label: 'Track order' },
 ];
 
 export const HERO = {
