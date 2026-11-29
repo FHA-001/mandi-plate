@@ -2,8 +2,13 @@ import Image from 'next/image';
 import { redirect } from 'next/navigation';
 import { getStaff } from '@/lib/auth';
 import { LoginForm } from './LoginForm';
+import { InstallButton } from '@/components/admin/InstallButton';
 
-export const metadata = { title: 'Staff login', robots: { index: false, follow: false } };
+export const metadata = {
+  title: 'Staff login', robots: { index: false, follow: false },
+  manifest: '/admin/manifest.webmanifest', // installs the STAFF app, not the customer app
+  appleWebApp: { capable: true, title: 'Mandi Admin', statusBarStyle: 'default' as const },
+};
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   const { e } = await searchParams;
@@ -19,6 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <h1 className="font-display mt-5 text-center text-4xl">Staff login</h1>
           {e === 'access' && <p className="mt-4 rounded-xl border-2 border-red-500 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700">Please sign in with a staff account.</p>}
           <LoginForm />
+          <div className="mt-5 flex justify-center"><InstallButton /></div>
         </div>
       </div>
     </main>

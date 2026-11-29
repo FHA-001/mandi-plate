@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { MobileOrderBar } from '@/components/MobileOrderBar';
@@ -6,6 +7,7 @@ import { CartProvider } from '@/components/cart/CartProvider';
 import { getSettings } from '@/lib/data';
 
 export const revalidate = 30;
+export const metadata: Metadata = { manifest: '/site.webmanifest' }; // customer app; staff have their own in /admin
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSettings();
