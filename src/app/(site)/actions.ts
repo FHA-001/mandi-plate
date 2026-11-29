@@ -1,9 +1,12 @@
 'use server';
 import { randomUUID } from 'node:crypto';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { REF_RE, newReference, normalizePhone, parseLines, priceCart, type LineInput } from '@/lib/orders';
-import { validatePickup } from '@/lib/pickup';
+import { validatePickup, formatLagos } from '@/lib/pickup';
+import { notifyStaff } from '@/lib/notify';
+import { formatNaira } from '@/lib/format';
 import { str } from '@/lib/validate';
 
 export type FormState = { error?: string; ok?: string };
@@ -81,6 +84,12 @@ export async function createOrder(_p: FormState, fd: FormData): Promise<FormStat
     await sb.from('orders').delete().eq('id', orderId);
     return { error: 'We could not place your order. Please try again.' };
   }
+  const summary = priced.lines.slice(0, 3).map((l) => `${l.quantity}× ${l.name}`).join(', ') + (priced.lines.length > 3 ? ` +${priced.lines.length - 3} more` : '');
+  after(() => notifyStaff({
+    title: `🆕 New order ${ref}`,
+    body: `${summary}\n${formatNaira(priced.subtotal + fee)} · ${method === 'bank_transfer' ? 'Bank transfer (waiting for payment)' : 'Pay on pickup'}\nPickup: ${formatLagos(row.pickup_time)}`,
+    url: `/admin/orders/${orderId}`, tag: ref,
+  }));
   redirect(method === 'bank_transfer' ? `/order/${ref}/pay?new=1` : `/order/${ref}?new=1`);
 }
 
@@ -104,7 +113,7 @@ export async function submitReceipt(_p: FormState, fd: FormData): Promise<FormSt
 
   const sb = createAdminClient();
   await sb.rpc('expire_unpaid_orders');
-  const { data: o } = await sb.from('orders').select('id,status,payment_method,payment_status,expires_at,receipt_path').eq('reference', ref).maybeSingle();
+  const { data: o } = await sb.from('orders').select('id,status,payment_method,payment_status,expires_at,receipt_path,total_kobo').eq('reference', ref).maybeSingle();
   if (!o) return { error: 'Order not found.' };
   if (o.payment_method !== 'bank_transfer') return { error: 'This order is paid on pickup.' };
   if (o.status === 'cancelled' || o.payment_status === 'expired') return { error: 'This order has expired. Please contact us on WhatsApp with your order reference.' };
@@ -125,6 +134,11 @@ export async function submitReceipt(_p: FormState, fd: FormData): Promise<FormSt
     return { error: 'Could not submit your receipt. Please try again.' };
   }
   if (o.receipt_path) await sb.storage.from('receipts').remove([o.receipt_path as string]);
+  after(() => notifyStaff({
+    title: `🧾 Receipt uploaded ${ref}`,
+    body: `${formatNaira(o.total_kobo as number)}\nCheck your bank app, then confirm or reject the payment.`,
+    url: `/admin/orders/${o.id}`, tag: ref,
+  }));
   redirect(`/order/${ref}?receipt=1`);
 }
 

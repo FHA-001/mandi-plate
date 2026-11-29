@@ -41,3 +41,10 @@ If you see "permission denied for table", run `03_grants.sql` once in the Supaba
 - /admin/orders: live board (Supabase Realtime), sound alert, confirm/reject payment receipts, move orders through the kitchen.
 - Staff can install it: Android Chrome > Install app; iPhone Safari > Share > Add to Home Screen.
 - Closed-app push notifications are the next phase (needs VAPID keys).
+
+## Phase 8: notifications, install prompt, legal pages, privacy cleanup
+- Run `05_phase8.sql` once in Supabase.
+- Staff alerts: Web Push (VAPID keys) + Telegram group. See `.env.example`.
+- Customer "add to home screen" pop-up: src/components/InstallPrompt.tsx.
+- /privacy and /terms: draft text. Have the owner (ideally a lawyer) review before launch.
+- Privacy cleanup: runs daily via Vercel Cron (`vercel.json`, needs `CRON_SECRET`); retention time is set in Admin > Settings.

@@ -153,6 +153,8 @@ export async function saveSettings(_p: FormState, fd: FormData): Promise<FormSta
   if (slot === null) return { error: 'Pickup slot length must be 5 to 120 minutes.' };
   if (expiry === null) return { error: 'Unpaid-order expiry must be 5 to 1440 minutes.' };
   if (fee === null) return { error: 'Service fee is not valid.' };
+  const retention = intIn(str(fd.get('pii_retention_hours'), 5), 12, 720);
+  if (retention === null) return { error: 'Choose how long to keep customer details.' };
 
   const acct = str(fd.get('bank_account_number'), 20).replace(/\s/g, '');
   if (acct && !/^\d{10}$/.test(acct)) return { error: 'Account number must be exactly 10 digits.' };
@@ -173,7 +175,7 @@ export async function saveSettings(_p: FormState, fd: FormData): Promise<FormSta
     opening_hours: hours, pickup_enabled: bool(fd.get('pickup_enabled')), prep_time_minutes: prep, pickup_slot_minutes: slot,
     service_fee_kobo: fee, bank_transfer_enabled: bank, pay_on_pickup_enabled: pop,
     bank_name: bankName || null, bank_account_name: acctName || null, bank_account_number: acct || null,
-    unpaid_expiry_minutes: expiry,
+    unpaid_expiry_minutes: expiry, pii_retention_hours: retention,
   }).eq('id', 1);
   if (error) return { error: 'Could not save settings.' };
   revalidatePath('/', 'layout');

@@ -47,7 +47,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
             <h2 className="font-display text-3xl">Customer & pickup</h2>
             <dl className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between gap-4"><dt className="text-ink/60">Name</dt><dd className="font-bold">{o.customer_name}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="text-ink/60">Phone</dt><dd><a href={telUrl(o.phone)} className="flex items-center gap-1 font-bold underline"><Phone size={13} />{o.phone}</a></dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-ink/60">Phone</dt><dd>{o.pii_purged_at ? <span className="text-ink/50">Removed (privacy cleanup)</span> : <a href={telUrl(o.phone)} className="flex items-center gap-1 font-bold underline"><Phone size={13} />{o.phone}</a>}</dd></div>
               {o.email && <div className="flex justify-between gap-4"><dt className="text-ink/60">Email</dt><dd className="font-bold">{o.email}</dd></div>}
               <div className="flex justify-between gap-4"><dt className="text-ink/60">Pickup</dt><dd className="font-bold">{formatLagos(o.pickup_time)}</dd></div>
               <div className="flex justify-between gap-4"><dt className="text-ink/60">Placed</dt><dd className="font-bold">{formatLagos(o.created_at)}</dd></div>

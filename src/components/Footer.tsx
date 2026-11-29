@@ -30,7 +30,10 @@ export function Footer({ s }: { s: PublicSettings }) {
           </ul>
         </div>
       </div>
-      <p className="container-x pb-8 text-xs text-ink/40">© {new Date().getFullYear()} {s.restaurant_name}. All rights reserved.</p>
+      <div className="container-x flex flex-wrap items-center justify-between gap-3 pb-8 text-xs text-ink/50">
+        <p>© {new Date().getFullYear()} {s.restaurant_name}. All rights reserved.</p>
+        <p className="flex gap-4 font-semibold"><Link href="/privacy" className="hover:underline">Privacy Policy</Link><Link href="/terms" className="hover:underline">Terms of Service</Link></p>
+      </div>
     </footer>
   );
 }

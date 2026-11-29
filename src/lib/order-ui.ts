@@ -6,7 +6,7 @@ export type OrderRow = {
   pickup_time: string; subtotal_kobo: number; service_fee_kobo: number; total_kobo: number;
   status: OrderStatus; payment_method: 'bank_transfer' | 'pay_on_pickup'; payment_status: PaymentStatus;
   receipt_path: string | null; receipt_uploaded_at: string | null; payment_rejection_reason: string | null;
-  expires_at: string | null; created_at: string; order_items: OrderItemRow[];
+  expires_at: string | null; created_at: string; pii_purged_at: string | null; order_items: OrderItemRow[];
 };
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {

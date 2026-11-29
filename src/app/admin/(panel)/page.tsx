@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { requireStaff } from '@/lib/auth';
 import { PAY_LABEL, STATUS_LABEL } from '@/lib/order-ui';
+import { NotificationsCard } from '@/components/admin/NotificationsCard';
 import { formatNaira } from '@/lib/format';
 import { formatLagos, lagosDayStart } from '@/lib/pickup';
 import { cx } from '@/lib/format';
@@ -61,6 +62,11 @@ export default async function Overview({ searchParams }: { searchParams: Promise
           <p className="text-sm font-semibold">Open orders to confirm or reject the payment →</p>
         </Link>
       )}
+
+      <NotificationsCard
+        pushConfigured={!!process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && !!process.env.VAPID_PRIVATE_KEY}
+        telegramConfigured={!!process.env.TELEGRAM_BOT_TOKEN && !!process.env.TELEGRAM_CHAT_ID}
+      />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
         <Stat v={live.length} label={`Orders (${range.label.toLowerCase()})`} />

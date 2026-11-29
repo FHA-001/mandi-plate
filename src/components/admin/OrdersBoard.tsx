@@ -136,7 +136,7 @@ function OrderCard({ o }: { o: OrderRow }) {
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span className="font-bold">{o.customer_name}</span>
-        <a href={telUrl(o.phone)} className="flex items-center gap-1 font-semibold underline"><Phone size={13} />{o.phone}</a>
+        {o.pii_purged_at ? <span className="text-ink/50">Details removed</span> : <a href={telUrl(o.phone)} className="flex items-center gap-1 font-semibold underline"><Phone size={13} />{o.phone}</a>}
         <span>Pickup: <b>{formatLagos(o.pickup_time)}</b></span>
       </div>
 

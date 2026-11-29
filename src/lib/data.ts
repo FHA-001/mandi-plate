@@ -15,7 +15,7 @@ const DEFAULT_SETTINGS: PublicSettings = {
     ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d) => [d, { closed: false, open: '10:00', close: '22:00' }]),
   ),
   pickup_enabled: true, prep_time_minutes: 30, pickup_slot_minutes: 15, service_fee_kobo: 0,
-  bank_transfer_enabled: true, pay_on_pickup_enabled: true,
+  bank_transfer_enabled: true, pay_on_pickup_enabled: true, pii_retention_hours: 48,
 };
 
 export async function getSettings(): Promise<PublicSettings> {

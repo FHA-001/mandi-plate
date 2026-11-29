@@ -21,7 +21,7 @@ export type PublicSettings = {
   instagram_url: string | null; facebook_url: string | null; tiktok_url: string | null;
   opening_hours: OpeningHours; pickup_enabled: boolean; prep_time_minutes: number;
   pickup_slot_minutes: number; service_fee_kobo: number;
-  bank_transfer_enabled: boolean; pay_on_pickup_enabled: boolean;
+  bank_transfer_enabled: boolean; pay_on_pickup_enabled: boolean; pii_retention_hours: number;
 };
 
 export type CartPicks = Record<string, string[]>; // optionGroupId -> chosen option ids

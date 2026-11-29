@@ -127,6 +127,7 @@ export function CheckoutForm({ s }: { s: PublicSettings }) {
         </dl>
         <div className="mt-5"><SubmitButton disabled={blocked} pendingText="Placing your order…" className="btn btn-primary w-full !py-4 text-base">{method === 'bank_transfer' ? 'Place order & pay' : 'Place order'}</SubmitButton></div>
         <p className="mt-3 text-center text-xs text-ink/55">Pickup only · No delivery</p>
+        <p className="mt-2 text-center text-xs text-ink/55">By placing your order you agree to our <Link href="/terms" className="font-semibold underline">Terms</Link> and <Link href="/privacy" className="font-semibold underline">Privacy Policy</Link>.</p>
       </aside>
     </form>
   );
