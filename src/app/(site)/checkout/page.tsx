@@ -3,7 +3,7 @@ import { CheckoutForm } from '@/components/order/CheckoutForm';
 import { getSettings } from '@/lib/data';
 
 export const metadata: Metadata = { title: 'Checkout', robots: { index: false, follow: false } };
-export const dynamic = 'force-dynamic';
+export const revalidate = 30; // static + refreshed every 30 s: the page frame opens instantly
 
 export default async function CheckoutPage() {
   const settings = await getSettings();

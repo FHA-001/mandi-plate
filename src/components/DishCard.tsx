@@ -1,9 +1,10 @@
+import { memo } from 'react';
 import Image from 'next/image';
 import { Plus, UtensilsCrossed } from 'lucide-react';
 import { cx, formatNaira } from '@/lib/format';
 import type { MenuItem } from '@/types';
 
-export function DishCard({ item, onSelect }: { item: MenuItem; onSelect?: (item: MenuItem) => void }) {
+export const DishCard = memo(function DishCard({ item, onSelect }: { item: MenuItem; onSelect?: (item: MenuItem) => void }) {
   const soldOut = !item.is_available;
   const hasVariants = item.option_groups?.some((g) => g.required && g.options.some((o) => o.price_kobo > 0));
   return (
@@ -44,4 +45,4 @@ export function DishCard({ item, onSelect }: { item: MenuItem; onSelect?: (item:
       </div>
     </article>
   );
-}
+});

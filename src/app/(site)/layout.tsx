@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { MobileOrderBar } from '@/components/MobileOrderBar';
-import { InstallPrompt } from '@/components/InstallPrompt';
+import { InstallPromptLazy } from '@/components/InstallPromptLazy';
 import { CartProvider } from '@/components/cart/CartProvider';
 import { getSettings } from '@/lib/data';
 
@@ -20,7 +20,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main id="main">{children}</main>
       <Footer s={settings} />
       <MobileOrderBar />
-      <InstallPrompt />
+      <InstallPromptLazy />
     </CartProvider>
   );
 }

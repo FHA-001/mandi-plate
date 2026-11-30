@@ -11,9 +11,10 @@ export function SubmitButton({ children, className = 'btn btn-primary', disabled
 }
 
 export function ConfirmButton({ children, message, className = 'text-sm font-semibold text-red-600 hover:underline' }: { children: React.ReactNode; message: string; className?: string }) {
+  const { pending } = useFormStatus(); // shows "Working…" at once, so a tap never feels ignored
   return (
-    <button type="submit" className={className} onClick={(e) => { if (!window.confirm(message)) e.preventDefault(); }}>
-      {children}
+    <button type="submit" disabled={pending} className={`${className} disabled:opacity-60`} onClick={(e) => { if (!window.confirm(message)) e.preventDefault(); }}>
+      {pending ? 'Working…' : children}
     </button>
   );
 }

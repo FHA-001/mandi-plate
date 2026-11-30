@@ -8,12 +8,21 @@ self.addEventListener('install', (event) => {
 });
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== 'mp-offline-v1').map((k) => caches.delete(k)))).then(() => self.clients.claim()),
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== 'mp-offline-v1').map((k) => caches.delete(k))))
+      .then(() => (self.registration.navigationPreload ? self.registration.navigationPreload.enable() : null))
+      .then(() => self.clients.claim()),
   );
 });
 self.addEventListener('fetch', (event) => {
   if (event.request.mode !== 'navigate') return;
-  event.respondWith(fetch(event.request).catch(() => caches.match(OFFLINE)));
+  event.respondWith((async () => {
+    try {
+      const preloaded = await event.preloadResponse; // the browser already started this request: no extra delay
+      return preloaded || (await fetch(event.request));
+    } catch (e) {
+      return (await caches.match(OFFLINE)) || Response.error();
+    }
+  })());
 });
 
 self.addEventListener('push', (event) => {

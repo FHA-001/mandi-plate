@@ -9,6 +9,11 @@ export type OrderRow = {
   expires_at: string | null; created_at: string; pii_purged_at: string | null; order_items: OrderItemRow[];
 };
 
+/** Slim version of an order for the live board: only the columns the board shows (smaller, faster responses). */
+export type BoardOrder = Pick<OrderRow, 'id' | 'reference' | 'customer_name' | 'phone' | 'notes' | 'pickup_time' | 'total_kobo' | 'status' | 'payment_method' | 'payment_status' | 'created_at' | 'pii_purged_at'> & {
+  order_items: Pick<OrderItemRow, 'id' | 'name_snapshot' | 'quantity' | 'selected_options'>[];
+};
+
 export const STATUS_LABEL: Record<OrderStatus, string> = {
   pending: 'New', confirmed: 'Confirmed', preparing: 'Preparing', ready: 'Ready for pickup', completed: 'Collected', cancelled: 'Cancelled',
 };
@@ -31,5 +36,5 @@ export const ACTION_LABEL: Partial<Record<OrderStatus, string>> = {
 /** Bank-transfer orders must be paid before the kitchen starts. */
 export const canAdvance = (o: Pick<OrderRow, 'payment_method' | 'payment_status'>) => o.payment_method !== 'bank_transfer' || o.payment_status === 'paid';
 
-export const needsAttention = (o: OrderRow) =>
+export const needsAttention = (o: Pick<OrderRow, 'status' | 'payment_status'>) =>
   o.status !== 'cancelled' && (o.payment_status === 'receipt_submitted' || (o.status === 'pending' && (o.payment_status === 'pay_on_pickup' || o.payment_status === 'paid')));

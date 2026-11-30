@@ -3,6 +3,8 @@ import { revalidatePath } from 'next/cache';
 import { requireStaff } from '@/lib/auth';
 import { NEXT_STATUS, canAdvance } from '@/lib/order-ui';
 import { str } from '@/lib/validate';
+import { BOARD_COLS, DONE_STATUSES, PAGE_SIZE } from '@/lib/orders-query';
+import type { BoardOrder } from '@/lib/order-ui';
 import type { OrderStatus } from '@/types';
 
 function refresh(id?: string) {
@@ -61,4 +63,14 @@ export async function rejectPayment(fd: FormData) {
     payment_status: 'rejected', payment_rejection_reason: reason, expires_at: new Date(Date.now() + mins * 60_000).toISOString(),
   }).eq('id', id).eq('payment_status', 'receipt_submitted');
   refresh(id);
+}
+
+/** Next page of finished orders (cursor = created_at of the oldest one already shown). Staff only. */
+export async function loadMoreOrders(before: string): Promise<{ rows: BoardOrder[]; hasMore: boolean }> {
+  const { sb } = await requireStaff();
+  if (!before || Number.isNaN(new Date(before).getTime())) return { rows: [], hasMore: false };
+  const { data } = await sb.from('orders').select(BOARD_COLS).in('status', DONE_STATUSES)
+    .lt('created_at', before).order('created_at', { ascending: false }).limit(PAGE_SIZE + 1);
+  const rows = (data ?? []) as unknown as BoardOrder[];
+  return { rows: rows.slice(0, PAGE_SIZE), hasMore: rows.length > PAGE_SIZE };
 }

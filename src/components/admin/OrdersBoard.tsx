@@ -1,36 +1,60 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from 'react';
 import { Bell, BellOff, Phone, Radio } from 'lucide-react';
 import { createBrowserSupabase } from '@/lib/supabase/browser';
-import { setOrderStatus } from '@/app/admin/order-actions';
-import { ACTION_LABEL, NEXT_STATUS, PAY_LABEL, PAY_TONE, STATUS_LABEL, canAdvance, needsAttention, type OrderRow } from '@/lib/order-ui';
+import { loadMoreOrders, setOrderStatus } from '@/app/admin/order-actions';
+import { ACTION_LABEL, NEXT_STATUS, PAY_LABEL, PAY_TONE, STATUS_LABEL, canAdvance, needsAttention, type BoardOrder } from '@/lib/order-ui';
 import { cx, formatNaira, telUrl } from '@/lib/format';
 import { formatLagos } from '@/lib/pickup';
+import type { OrderStatus } from '@/types';
 
 type Filter = 'attention' | 'awaiting' | 'kitchen' | 'done' | 'all';
 const FILTERS: { key: Filter; label: string }[] = [
   { key: 'attention', label: 'Needs attention' }, { key: 'kitchen', label: 'In kitchen' }, { key: 'awaiting', label: 'Awaiting payment' },
   { key: 'done', label: 'Finished' }, { key: 'all', label: 'All' },
 ];
-const inFilter = (o: OrderRow, f: Filter) =>
+const inFilter = (o: BoardOrder, f: Filter) =>
   f === 'all' ? true
   : f === 'attention' ? needsAttention(o)
   : f === 'kitchen' ? ['confirmed', 'preparing', 'ready'].includes(o.status)
   : f === 'awaiting' ? o.status !== 'cancelled' && (o.payment_status === 'awaiting_payment' || o.payment_status === 'rejected')
   : o.status === 'completed' || o.status === 'cancelled';
 
-export function OrdersBoard({ orders }: { orders: OrderRow[] }) {
+export function OrdersBoard({ orders, hasMore }: { orders: BoardOrder[]; hasMore: boolean }) {
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>('attention');
   const [sound, setSound] = useState(false);
   const [live, setLive] = useState(false);
+  const [extra, setExtra] = useState<BoardOrder[]>([]);       // older finished orders loaded with "Load more"
+  const [more, setMore] = useState(hasMore);
+  const [loadingMore, setLoadingMore] = useState(false);
   const soundRef = useRef(false);
   const ctx = useRef<AudioContext | null>(null);
+  const [, startTransition] = useTransition();
 
-  const counts = useMemo(() => Object.fromEntries(FILTERS.map((f) => [f.key, orders.filter((o) => inFilter(o, f.key)).length])) as Record<Filter, number>, [orders]);
-  const shown = useMemo(() => orders.filter((o) => inFilter(o, filter)), [orders, filter]);
+  // Fresh data from the server + older pages loaded here, newest first, no duplicates.
+  const merged = useMemo(() => {
+    const map = new Map<string, BoardOrder>();
+    for (const o of [...orders, ...extra]) map.set(o.id, o);
+    return [...map.values()].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+  }, [orders, extra]);
+
+  // Optimistic status: the card moves the instant a button is tapped, before the server answers.
+  const [list, applyOptimistic] = useOptimistic(merged, (cur: BoardOrder[], p: { id: string; to: OrderStatus }) =>
+    cur.map((o) => (o.id === p.id ? { ...o, status: p.to } : o)));
+
+  const advance = useCallback((id: string, to: OrderStatus) => {
+    startTransition(async () => {
+      applyOptimistic({ id, to });
+      const fd = new FormData(); fd.set('id', id); fd.set('to', to);
+      await setOrderStatus(fd);
+    });
+  }, [applyOptimistic]);
+
+  const counts = useMemo(() => Object.fromEntries(FILTERS.map((f) => [f.key, list.filter((o) => inFilter(o, f.key)).length])) as Record<Filter, number>, [list]);
+  const shown = useMemo(() => list.filter((o) => inFilter(o, filter)), [list, filter]);
 
   function audio() {
     if (!ctx.current) {
@@ -61,18 +85,20 @@ export function OrdersBoard({ orders }: { orders: OrderRow[] }) {
     return () => window.removeEventListener('pointerdown', unlock);
   }, []);
 
-  // Live updates: new orders and uploaded receipts appear without refreshing.
+  // Live updates. A burst of events triggers ONE refresh (debounced), not one per event.
   useEffect(() => {
     const sb = createBrowserSupabase();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => { clearTimeout(timer); timer = setTimeout(() => router.refresh(), 350); };
     const ch = sb.channel('orders-live')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
         const n = payload.new as { payment_status?: string };
         if (soundRef.current && (payload.eventType === 'INSERT' || (payload.eventType === 'UPDATE' && n.payment_status === 'receipt_submitted'))) beep();
-        router.refresh();
+        refresh();
       })
       .subscribe((s) => setLive(s === 'SUBSCRIBED'));
     const poll = setInterval(() => router.refresh(), 60_000); // safety net if the connection drops
-    return () => { clearInterval(poll); void sb.removeChannel(ch); };
+    return () => { clearTimeout(timer); clearInterval(poll); void sb.removeChannel(ch); };
   }, [router]);
 
   useEffect(() => {
@@ -84,6 +110,18 @@ export function OrdersBoard({ orders }: { orders: OrderRow[] }) {
     const next = !sound; setSound(next); soundRef.current = next;
     localStorage.setItem('mp-sound', next ? '1' : '0');
     if (next) beep();
+  }
+
+  async function loadMore() {
+    const finished = merged.filter((o) => o.status === 'completed' || o.status === 'cancelled');
+    const cursor = finished.length ? finished[finished.length - 1].created_at : '';
+    if (!cursor) return;
+    setLoadingMore(true);
+    try {
+      const r = await loadMoreOrders(cursor);
+      setExtra((cur) => [...cur, ...r.rows]);
+      setMore(r.hasMore);
+    } finally { setLoadingMore(false); }
   }
 
   return (
@@ -110,14 +148,20 @@ export function OrdersBoard({ orders }: { orders: OrderRow[] }) {
         <div className="rounded-3xl border-2 border-dashed border-ink/30 bg-paper p-12 text-center"><p className="font-display text-3xl">Nothing here right now</p></div>
       ) : (
         <ul className="grid gap-4 lg:grid-cols-2">
-          {shown.map((o) => <OrderCard key={o.id} o={o} />)}
+          {shown.map((o) => <OrderCard key={o.id} o={o} onAdvance={advance} />)}
         </ul>
+      )}
+
+      {more && (filter === 'done' || filter === 'all') && (
+        <div className="text-center">
+          <button type="button" onClick={loadMore} disabled={loadingMore} className="btn btn-outline disabled:opacity-60">{loadingMore ? 'Loading…' : 'Load 20 more'}</button>
+        </div>
       )}
     </div>
   );
 }
 
-function OrderCard({ o }: { o: OrderRow }) {
+const OrderCard = memo(function OrderCard({ o, onAdvance }: { o: BoardOrder; onAdvance: (id: string, to: OrderStatus) => void }) {
   const attention = needsAttention(o);
   const next = NEXT_STATUS[o.status].find((s) => s !== 'cancelled');
   const showNext = next && canAdvance(o) && !(o.payment_status === 'receipt_submitted');
@@ -151,13 +195,10 @@ function OrderCard({ o }: { o: OrderRow }) {
         <p className="text-xl font-bold">{formatNaira(o.total_kobo)}</p>
         <div className="flex flex-wrap items-center gap-2">
           {o.payment_status === 'receipt_submitted' && o.status !== 'cancelled' && <Link href={`/admin/orders/${o.id}`} className="btn btn-primary !py-2">Review receipt</Link>}
-          {showNext && next && (
-            <form action={setOrderStatus}><input type="hidden" name="id" value={o.id} /><input type="hidden" name="to" value={next} />
-              <button className="btn btn-dark !py-2">{ACTION_LABEL[next]}</button></form>
-          )}
+          {showNext && next && <button type="button" onClick={() => onAdvance(o.id, next)} className="btn btn-dark !py-2">{ACTION_LABEL[next]}</button>}
           <Link href={`/admin/orders/${o.id}`} className="text-sm font-bold underline">Open</Link>
         </div>
       </div>
     </li>
   );
-}
+});

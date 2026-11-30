@@ -2,30 +2,22 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { UtensilsCrossed } from 'lucide-react';
 import { requireAdmin } from '@/lib/auth';
-import { deleteItem, setItemFlag } from '../../actions';
+import { deleteItem } from '../../actions';
+import { FlagToggle } from '@/components/admin/FlagToggle';
 import { ConfirmButton } from '@/components/admin/SubmitButton';
 import { formatNaira } from '@/lib/format';
 import type { Category, MenuItem } from '@/types';
 
 export const metadata = { title: 'Menu' };
 
-function Flag({ id, field, on, label }: { id: string; field: string; on: boolean; label: string }) {
-  return (
-    <form action={setItemFlag}>
-      <input type="hidden" name="id" value={id} /><input type="hidden" name="field" value={field} /><input type="hidden" name="value" value={String(!on)} />
-      <button title={`Click to turn ${on ? 'off' : 'on'}`} className={`rounded-full border-2 border-ink px-3 py-1 text-xs font-bold ${on ? 'bg-sun' : 'bg-paper text-ink/50'}`}>{label}</button>
-    </form>
-  );
-}
-
 export default async function MenuAdmin() {
   const { sb } = await requireAdmin();
   const [{ data: items }, { data: cats }] = await Promise.all([
-    sb.from('menu_items').select('*').order('sort_order').order('name'),
-    sb.from('categories').select('*').order('sort_order'),
+    sb.from('menu_items').select('id,name,category_id,price_kobo,image_url,is_available,is_featured,is_active,sort_order,option_groups').order('sort_order').order('name'),
+    sb.from('categories').select('id,name').order('sort_order'),
   ]);
-  const catName = new Map(((cats ?? []) as Category[]).map((c) => [c.id, c.name] as [string, string]));
-  const list = (items ?? []) as MenuItem[];
+  const catName = new Map(((cats ?? []) as Pick<Category, 'id' | 'name'>[]).map((c) => [c.id, c.name] as [string, string]));
+  const list = (items ?? []) as unknown as MenuItem[];
 
   return (
     <div className="space-y-6">
@@ -44,9 +36,9 @@ export default async function MenuAdmin() {
               <p className="text-sm text-ink/60">{it.category_id ? catName.get(it.category_id) ?? '—' : 'No category'} · {it.option_groups.length ? 'from ' : ''}{formatNaira(it.price_kobo)}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Flag id={it.id} field="is_available" on={it.is_available} label={it.is_available ? 'Available' : 'Sold out'} />
-              <Flag id={it.id} field="is_featured" on={it.is_featured} label="Popular" />
-              <Flag id={it.id} field="is_active" on={it.is_active} label={it.is_active ? 'Visible' : 'Hidden'} />
+              <FlagToggle id={it.id} field="is_available" on={it.is_available} labelOn="Available" labelOff="Sold out" />
+              <FlagToggle id={it.id} field="is_featured" on={it.is_featured} labelOn="Popular" labelOff="Popular" />
+              <FlagToggle id={it.id} field="is_active" on={it.is_active} labelOn="Visible" labelOff="Hidden" />
             </div>
             <div className="flex items-center gap-4">
               <Link href={`/admin/menu/${it.id}`} className="text-sm font-bold hover:underline">Edit</Link>

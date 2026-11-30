@@ -4,7 +4,7 @@ import { ArrowLeft, Phone } from 'lucide-react';
 import { requireStaff } from '@/lib/auth';
 import { confirmPayment, setOrderStatus } from '@/app/admin/order-actions';
 import { RejectForm } from '@/components/admin/RejectForm';
-import { ConfirmButton } from '@/components/admin/SubmitButton';
+import { ConfirmButton, SubmitButton } from '@/components/admin/SubmitButton';
 import { ACTION_LABEL, NEXT_STATUS, PAY_LABEL, PAY_TONE, STATUS_LABEL, canAdvance, type OrderRow } from '@/lib/order-ui';
 import { cx, formatNaira, telUrl } from '@/lib/format';
 import { formatLagos } from '@/lib/pickup';
@@ -111,7 +111,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
               <div className="mt-4 flex flex-wrap gap-3">
                 {next && canAdvance(o) && (
                   <form action={setOrderStatus}><input type="hidden" name="id" value={o.id} /><input type="hidden" name="to" value={next} />
-                    <button className="btn btn-dark">{ACTION_LABEL[next]}</button></form>
+                    <SubmitButton className="btn btn-dark" pendingText="Updating…">{ACTION_LABEL[next]}</SubmitButton></form>
                 )}
                 {canCancel && (
                   <form action={setOrderStatus}><input type="hidden" name="id" value={o.id} /><input type="hidden" name="to" value="cancelled" />

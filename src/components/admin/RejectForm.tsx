@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { rejectPayment } from '@/app/admin/order-actions';
+import { SubmitButton } from './SubmitButton';
 
 export function RejectForm({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
@@ -10,7 +11,7 @@ export function RejectForm({ id }: { id: string }) {
       <input type="hidden" name="id" value={id} />
       <label className="label" htmlFor={`why-${id}`}>Why? (the customer will see this)</label>
       <input id={`why-${id}`} name="reason" required minLength={3} maxLength={200} placeholder="e.g. Amount does not match / money not received" className="input" />
-      <div className="flex gap-3"><button className="btn btn-dark !bg-red-700 !text-white">Reject</button><button type="button" onClick={() => setOpen(false)} className="text-sm font-semibold underline">Cancel</button></div>
+      <div className="flex gap-3"><SubmitButton className="btn btn-dark !bg-red-700 !text-white" pendingText="Rejecting…">Reject</SubmitButton><button type="button" onClick={() => setOpen(false)} className="text-sm font-semibold underline">Cancel</button></div>
     </form>
   );
 }

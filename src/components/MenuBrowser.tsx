@@ -1,12 +1,14 @@
 'use client';
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Search } from 'lucide-react';
 import { DishCard } from './DishCard';
-import { ItemSheet } from './cart/ItemSheet';
+import dynamic from 'next/dynamic';
 import { cx } from '@/lib/format';
 import type { Category, MenuItem } from '@/types';
+
+const ItemSheet = dynamic(() => import('./cart/ItemSheet').then((m) => m.ItemSheet), { ssr: false }); // loads on first tap
 
 export function MenuBrowser({
   categories, items, limit, searchable = false, stickyChips = false,
@@ -17,6 +19,7 @@ export function MenuBrowser({
   const [active, setActive] = useState<string>('all');
   const [q, setQ] = useState('');
   const [selected, setSelected] = useState<MenuItem | null>(null);
+  useEffect(() => { const t = setTimeout(() => { void import('./cart/ItemSheet'); }, 2000); return () => clearTimeout(t); }, []); // preload quietly
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();

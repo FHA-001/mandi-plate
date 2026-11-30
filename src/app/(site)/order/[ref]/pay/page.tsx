@@ -1,4 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { REF_RE } from '@/lib/orders';
 import { formatNaira } from '@/lib/format';
@@ -15,13 +16,15 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   if (!REF_RE.test(ref)) notFound();
 
   const sb = createAdminClient();
-  await sb.rpc('expire_unpaid_orders');
-  const { data: o } = await sb.from('orders').select('id,reference,total_kobo,status,payment_method,payment_status,expires_at,payment_rejection_reason').eq('reference', ref).maybeSingle();
+  after(async () => { await sb.rpc('expire_unpaid_orders'); });
+  // Order and bank details fetched at the same time (bank details are only used below if the order is still payable).
+  const [{ data: o }, { data: s }] = await Promise.all([
+    sb.from('orders').select('id,reference,total_kobo,status,payment_method,payment_status,expires_at,payment_rejection_reason').eq('reference', ref).maybeSingle(),
+    sb.from('settings').select('bank_name,bank_account_name,bank_account_number').eq('id', 1).single(),
+  ]);
   if (!o) notFound();
   if (o.payment_method !== 'bank_transfer' || o.status === 'cancelled' || (o.payment_status !== 'awaiting_payment' && o.payment_status !== 'rejected')) redirect(`/order/${ref}`);
 
-  // Bank details are read here, on the server, only for a live unpaid order.
-  const { data: s } = await sb.from('settings').select('bank_name,bank_account_name,bank_account_number').eq('id', 1).single();
   const ready = !!(s?.bank_name && s?.bank_account_name && s?.bank_account_number);
 
   return (

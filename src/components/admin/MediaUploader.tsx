@@ -1,7 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
 import { ImagePlus, Loader2, Trash2 } from 'lucide-react';
-import { createBrowserSupabase } from '@/lib/supabase/browser';
 
 /** Uploads straight from the browser to the public "media" bucket (only admins are allowed by the database). */
 export function MediaUploader({
@@ -14,10 +13,10 @@ export function MediaUploader({
 
   async function shrink(file: File): Promise<Blob> {
     const bmp = await createImageBitmap(file);
-    const max = 1600; const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const max = 1200; const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
     c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
-    return await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('resize failed'))), 'image/webp', 0.82));
+    return await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('resize failed'))), 'image/webp', 0.8));
   }
 
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
@@ -34,6 +33,7 @@ export function MediaUploader({
         if (file.size > 50 * 1024 * 1024) throw new Error('Video is too large (max 50 MB). Short clips under 15 MB are best.');
         ext = file.type === 'video/webm' ? 'webm' : 'mp4';
       }
+      const { createBrowserSupabase } = await import('@/lib/supabase/browser');
       const sb = createBrowserSupabase();
       const path = `menu/${crypto.randomUUID()}.${ext}`;
       const { error } = await sb.storage.from('media').upload(path, body, { contentType: type, cacheControl: '31536000' });

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { after } from 'next/server';
 import { notFound } from 'next/navigation';
 import { CheckCircle2, Clock, MessageCircle, XCircle } from 'lucide-react';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -26,13 +27,14 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   if (!REF_RE.test(ref)) notFound();
 
   const sb = createAdminClient();
-  await sb.rpc('expire_unpaid_orders');
-  const { data: o } = await sb.from('orders').select('*').eq('reference', ref).maybeSingle();
-  if (!o) notFound();
-  const [{ data: items }, settings] = await Promise.all([
-    sb.from('order_items').select('*').eq('order_id', o.id).order('created_at'),
+  after(async () => { await sb.rpc('expire_unpaid_orders'); }); // tidy up AFTER the page is sent
+  // Order and its items in ONE query, fetched together with the settings.
+  const [{ data: o }, settings] = await Promise.all([
+    sb.from('orders').select('*, order_items(*)').eq('reference', ref).maybeSingle(),
     getSettings(),
   ]);
+  if (!o) notFound();
+  const items = o.order_items as { id: string; quantity: number; name_snapshot: string; line_total_kobo: number; selected_options: Opt[] }[];
 
   const status = o.status as OrderStatus;
   const pay = o.payment_status as PaymentStatus;
@@ -102,10 +104,10 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         <aside className="h-fit rounded-3xl border-2 border-ink bg-soft p-6">
           <h2 className="font-display text-3xl">Your items</h2>
           <ul className="mt-4 space-y-3 text-sm">
-            {(items ?? []).map((it) => (
+            {items.map((it) => (
               <li key={it.id} className="flex justify-between gap-3">
                 <span><b>{it.quantity}×</b> {it.name_snapshot}
-                  {(it.selected_options as Opt[]).length > 0 && <span className="block text-xs text-ink/60">{(it.selected_options as Opt[]).map((x) => x.option).join(', ')}</span>}</span>
+                  {it.selected_options.length > 0 && <span className="block text-xs text-ink/60">{it.selected_options.map((x) => x.option).join(', ')}</span>}</span>
                 <span className="shrink-0 font-semibold">{formatNaira(it.line_total_kobo)}</span>
               </li>
             ))}

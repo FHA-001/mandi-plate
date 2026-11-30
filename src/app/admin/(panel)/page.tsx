@@ -11,6 +11,7 @@ export const metadata = { title: 'Overview' };
 export const dynamic = 'force-dynamic';
 
 const RANGES = [{ key: 'today', label: 'Today', days: 0 }, { key: '7d', label: 'Last 7 days', days: 6 }, { key: '30d', label: 'Last 30 days', days: 29 }];
+type Stats = { total: number; new: number; preparing: number; ready: number; completed: number; revenue: number; to_check: number };
 type Slim = { id: string; reference: string; customer_name: string; status: OrderStatus; payment_status: PaymentStatus; total_kobo: number; created_at: string };
 
 export default async function Overview({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
@@ -19,24 +20,36 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const { sb, profile } = await requireStaff();
   const isAdmin = profile.role === 'admin';
 
-  const [{ data }, { count: toCheck }] = await Promise.all([
+  const sinceISO = lagosDayStart(range.days).toISOString();
+  const cnt = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
+  // All independent queries run at the same time (one round trip instead of several in a row).
+  const [statsRes, recentRes, menu] = await Promise.all([
+    sb.rpc('dashboard_stats', { since: sinceISO }),
     sb.from('orders').select('id,reference,customer_name,status,payment_status,total_kobo,created_at')
-      .gte('created_at', lagosDayStart(range.days).toISOString()).order('created_at', { ascending: false }).limit(5000),
-    sb.from('orders').select('*', { count: 'exact', head: true }).eq('payment_status', 'receipt_submitted').neq('status', 'cancelled'),
+      .gte('created_at', sinceISO).order('created_at', { ascending: false }).limit(8),
+    isAdmin
+      ? Promise.all([
+          cnt(sb.from('menu_items').select('id', { count: 'exact', head: true }).eq('is_active', true)),
+          cnt(sb.from('menu_items').select('id', { count: 'exact', head: true }).eq('is_active', true).eq('is_available', false)),
+        ])
+      : Promise.resolve([0, 0]),
   ]);
-  const orders = (data ?? []) as Slim[];
-  const live = orders.filter((o) => o.status !== 'cancelled');
-  const n = (f: (o: Slim) => boolean) => orders.filter(f).length;
-  const revenue = live.filter((o) => o.payment_status === 'paid').reduce((s, o) => s + o.total_kobo, 0);
+  const orders = (recentRes.data ?? []) as Slim[];
 
-  let menu: number[] = [];
-  if (isAdmin) {
-    const c = async (q: any) => (await q).count ?? 0; // eslint-disable-line @typescript-eslint/no-explicit-any
-    menu = await Promise.all([
-      c(sb.from('menu_items').select('*', { count: 'exact', head: true }).eq('is_active', true)),
-      c(sb.from('menu_items').select('*', { count: 'exact', head: true }).eq('is_active', true).eq('is_available', false)),
-    ]);
+  let st = statsRes.data as Stats | null;
+  if (!st) { // fallback if 06_performance.sql has not been run yet
+    const { data: rows } = await sb.from('orders').select('status,payment_status,total_kobo').gte('created_at', sinceISO).limit(5000);
+    const all = (rows ?? []) as Pick<Slim, 'status' | 'payment_status' | 'total_kobo'>[];
+    const live = all.filter((o) => o.status !== 'cancelled');
+    st = {
+      total: live.length, new: all.filter((o) => o.status === 'pending').length,
+      preparing: all.filter((o) => o.status === 'confirmed' || o.status === 'preparing').length,
+      ready: all.filter((o) => o.status === 'ready').length, completed: all.filter((o) => o.status === 'completed').length,
+      revenue: live.filter((o) => o.payment_status === 'paid').reduce((a, o) => a + o.total_kobo, 0),
+      to_check: await cnt(sb.from('orders').select('id', { count: 'exact', head: true }).eq('payment_status', 'receipt_submitted').neq('status', 'cancelled')),
+    };
   }
+  const toCheck = st.to_check;
 
   const Stat = ({ v, label, dark = false }: { v: number | string; label: string; dark?: boolean }) => (
     <div className={cx('rounded-3xl border-2 border-ink p-5 shadow-[4px_4px_0_0_#111]', dark ? 'bg-sun' : 'bg-paper')}>
@@ -56,7 +69,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         </div>
       </div>
 
-      {(toCheck ?? 0) > 0 && (
+      {toCheck > 0 && (
         <Link href="/admin/orders" className="block rounded-3xl border-2 border-ink bg-sun p-5 shadow-[5px_5px_0_0_#111]">
           <p className="font-display text-3xl">{toCheck} receipt{toCheck === 1 ? '' : 's'} waiting to be checked</p>
           <p className="text-sm font-semibold">Open orders to confirm or reject the payment →</p>
@@ -69,12 +82,12 @@ export default async function Overview({ searchParams }: { searchParams: Promise
       />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <Stat v={live.length} label={`Orders (${range.label.toLowerCase()})`} />
-        <Stat v={n((o) => o.status === 'pending')} label="New" />
-        <Stat v={n((o) => o.status === 'confirmed' || o.status === 'preparing')} label="Being prepared" />
-        <Stat v={n((o) => o.status === 'ready')} label="Ready for pickup" />
-        <Stat v={n((o) => o.status === 'completed')} label="Completed" />
-        <Stat v={formatNaira(revenue)} label="Revenue (paid orders)" dark />
+        <Stat v={st.total} label={`Orders (${range.label.toLowerCase()})`} />
+        <Stat v={st.new} label="New" />
+        <Stat v={st.preparing} label="Being prepared" />
+        <Stat v={st.ready} label="Ready for pickup" />
+        <Stat v={st.completed} label="Completed" />
+        <Stat v={formatNaira(st.revenue)} label="Revenue (paid orders)" dark />
       </div>
 
       <section className="rounded-3xl border-2 border-ink bg-paper p-6">
@@ -96,7 +109,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
       {isAdmin && (
         <div className="flex flex-wrap items-center gap-3">
           <Link href="/admin/menu/new" className="btn btn-primary">Add a meal</Link>
-          <Link href="/admin/menu" className="btn btn-outline">Menu ({menu[0] ?? 0} live{menu[1] ? `, ${menu[1]} sold out` : ''})</Link>
+          <Link href="/admin/menu" className="btn btn-outline">Menu ({menu[0]} live{menu[1] ? `, ${menu[1]} sold out` : ''})</Link>
           <Link href="/admin/settings" className="btn btn-outline">Settings</Link>
         </div>
       )}
