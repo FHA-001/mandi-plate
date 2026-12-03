@@ -59,7 +59,7 @@ export function ReceiptForm({ reference }: { reference: string }) {
       <button type="submit" disabled={working || !file} className="btn btn-primary w-full !py-4 text-base disabled:opacity-60">
         {working ? <><Loader2 size={18} className="animate-spin" /> Sending…</> : "I've paid"}
       </button>
-      <p className="text-center text-xs text-ink/55">We check every transfer against our bank account before your order is confirmed.</p>
+      <p className="text-center text-xs text-ink/70">We check every transfer against our bank account before your order is confirmed.</p>
     </form>
   );
 }

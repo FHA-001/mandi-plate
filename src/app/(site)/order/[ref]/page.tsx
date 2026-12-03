@@ -66,7 +66,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="space-y-6">
-          <div className={cx('rounded-3xl border-2 p-6', pi.tone === 'ok' ? 'border-emerald-600 bg-emerald-50' : pi.tone === 'bad' ? 'border-red-500 bg-red-50' : 'border-ink bg-sun/40')}>
+          <div className={cx('rounded-2xl border-2 p-6', pi.tone === 'ok' ? 'border-emerald-600 bg-emerald-50' : pi.tone === 'bad' ? 'border-red-500 bg-red-50' : 'border-ink bg-sun/40')}>
             <div className="flex items-start gap-3">
               <Icon className="mt-1 shrink-0" size={24} />
               <div>
@@ -78,7 +78,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             </div>
           </div>
 
-          <div className="rounded-3xl border-2 border-ink bg-paper p-6">
+          <div className="rounded-2xl border-2 border-ink bg-paper p-6">
             <h2 className="font-display text-3xl">Order progress</h2>
             {cancelled ? <p className="mt-3 font-bold text-red-600">This order was cancelled.</p> : (
               <ol className="mt-5 space-y-4">
@@ -92,7 +92,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             )}
           </div>
 
-          <div className="rounded-3xl border-2 border-ink bg-paper p-6">
+          <div className="rounded-2xl border-2 border-ink bg-paper p-6">
             <h2 className="font-display text-3xl">Pickup</h2>
             <p className="mt-2 font-bold">{formatLagos(o.pickup_time)}</p>
             {settings.address && <p className="mt-1 text-sm text-ink/70">{settings.address}</p>}
@@ -101,7 +101,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           </div>
         </div>
 
-        <aside className="h-fit rounded-3xl border-2 border-ink bg-soft p-6">
+        <aside className="h-fit rounded-2xl border-2 border-ink bg-soft p-6">
           <h2 className="font-display text-3xl">Your items</h2>
           <ul className="mt-4 space-y-3 text-sm">
             {items.map((it) => (

@@ -40,7 +40,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
       {o.payment_status === 'rejected' && <p className="mt-4 rounded-xl border-2 border-red-500 bg-red-50 p-3 text-sm font-semibold text-red-700">We could not confirm your last receipt{o.payment_rejection_reason ? `: ${o.payment_rejection_reason}` : ''}. Please upload a clear receipt.</p>}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <div className="space-y-4 rounded-3xl border-2 border-ink bg-paper p-6">
+        <div className="space-y-4 rounded-2xl border-2 border-ink bg-paper p-6">
           <h2 className="font-display text-3xl">1. Send this exact amount</h2>
           <p className="font-display text-5xl sm:text-6xl">{formatNaira(o.total_kobo)}</p>
           {ready ? (
@@ -59,7 +59,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
           ) : <p className="rounded-xl border-2 border-red-500 bg-red-50 p-3 text-sm font-semibold text-red-700">Our bank details are not available right now. Please message us on WhatsApp with your order reference {ref}.</p>}
         </div>
 
-        <div className="space-y-4 rounded-3xl border-2 border-ink bg-paper p-6">
+        <div className="space-y-4 rounded-2xl border-2 border-ink bg-paper p-6">
           <h2 className="font-display text-3xl">2. Upload your receipt</h2>
           <p className="text-sm text-ink/65">After paying in your banking app, take a screenshot of the receipt and upload it here, then tap <b>I&apos;ve paid</b>.</p>
           <ReceiptForm reference={ref} />

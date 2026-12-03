@@ -19,8 +19,8 @@ export function Visit({ s }: { s: PublicSettings }) {
           <h2 className="font-display mt-4 text-5xl sm:text-7xl">Come and collect your order</h2>
         </Reveal>
         <div className="mt-12 grid gap-5 lg:grid-cols-2">
-          <Reveal className="rounded-3xl border-2 border-ink bg-paper p-7">
-            <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-sun"><Clock size={18} /></span><h3 className="font-display text-3xl">Opening hours</h3></div>
+          <Reveal className="rounded-2xl border-2 border-ink bg-paper p-7">
+            <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-sun"><Clock size={18} aria-hidden /></span><h3 className="font-display text-3xl">Opening hours</h3></div>
             {same && first && !first.closed ? (
               <p className="mt-5 text-lg font-semibold">Every day, {fmtTime(first.open)} – {fmtTime(first.close)}</p>
             ) : (
@@ -34,15 +34,15 @@ export function Visit({ s }: { s: PublicSettings }) {
               </ul>
             )}
           </Reveal>
-          <Reveal delay={0.1} className="rounded-3xl border-2 border-ink bg-paper p-7">
-            <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-sun"><MapPin size={18} /></span><h3 className="font-display text-3xl">Find us</h3></div>
+          <Reveal delay={0.1} className="rounded-2xl border-2 border-ink bg-paper p-7">
+            <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-sun"><MapPin size={18} aria-hidden /></span><h3 className="font-display text-3xl">Find us</h3></div>
             {s.address && <p className="mt-5 text-lg font-semibold leading-relaxed">{s.address}</p>}
             <div className="mt-6 flex flex-wrap gap-3">
               {maps && <a href={maps} target="_blank" rel="noopener noreferrer" className="btn btn-primary">Get directions</a>}
-              {s.phone && <a href={telUrl(s.phone)} className="btn btn-outline"><Phone size={16} /> {s.phone}</a>}
+              {s.phone && <a href={telUrl(s.phone)} className="btn btn-outline"><Phone size={16} aria-hidden /> {s.phone}</a>}
               {s.instagram_url && (
                 <a href={s.instagram_url} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
-                  <Instagram size={16} /> Instagram
+                  <Instagram size={16} aria-hidden /> Instagram
                 </a>
               )}
             </div>

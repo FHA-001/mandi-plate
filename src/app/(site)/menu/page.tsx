@@ -29,7 +29,7 @@ export default async function MenuPage() {
         {items.length > 0 ? (
           <MenuBrowser categories={categories} items={items} searchable stickyChips />
         ) : (
-          <div className="rounded-3xl border-2 border-dashed border-ink/30 p-10 text-center">
+          <div className="rounded-2xl border-2 border-dashed border-ink/30 p-10 text-center">
             <p className="font-display text-3xl">Our menu is coming soon</p>
           </div>
         )}

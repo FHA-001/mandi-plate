@@ -43,10 +43,10 @@ body {
   .btn-dark { @apply bg-ink text-sun hover:bg-ink/90; }
   .btn-outline { @apply bg-paper text-ink hover:bg-sun; }
 
-  .input { @apply w-full rounded-xl border-2 border-ink/20 bg-paper px-4 py-2.5 text-sm transition focus:border-ink focus:outline-none; }
+  .input { @apply w-full rounded-xl border-2 border-ink/20 bg-paper px-4 py-2.5 text-sm transition focus:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/25; }
   .label { @apply mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink/70; }
   .eyebrow { @apply inline-block rounded-sm bg-sun px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-ink; }
-  .section { @apply py-20 sm:py-28; }
+  .section { @apply py-14 sm:py-20; }
 
   /* Black & yellow hazard stripes: brand accent */
   .stripes {
@@ -60,7 +60,7 @@ body {
 /* Touch screens: every button and tab gets a comfortable, finger-sized tap area */
 @media (pointer: coarse) {
   .btn { min-height: 44px; }
-  [role='tab'], select, input:not([type='checkbox']):not([type='radio']):not([type='hidden']) { min-height: 44px; }
+  [role='tab'], .chip, select, input:not([type='checkbox']):not([type='radio']):not([type='hidden']) { min-height: 44px; }
 }
 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }

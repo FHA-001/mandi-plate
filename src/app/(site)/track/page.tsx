@@ -9,7 +9,7 @@ export default function TrackPage() {
       <p className="eyebrow">Your order</p>
       <h1 className="font-display mt-4 text-5xl sm:text-7xl">Track your order</h1>
       <p className="mt-3 max-w-md text-ink/65">Enter your order reference and the phone number you used.</p>
-      <div className="mt-8 max-w-md rounded-3xl border-2 border-ink bg-paper p-6"><TrackForm /></div>
+      <div className="mt-8 max-w-md rounded-2xl border-2 border-ink bg-paper p-6"><TrackForm /></div>
     </section>
   );
 }

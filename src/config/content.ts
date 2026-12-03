@@ -12,7 +12,14 @@ export const HERO = {
   sub: 'Choose your meal, pay by bank transfer or at pickup, then collect it fresh from our kitchen.',
 };
 
-export const MARQUEE = ['Indian & Arabian Cuisine', 'Order online', 'Pickup only', 'The Taste of Culture', 'Fresh from our kitchen'];
+// Short facts shown in the black strip under the hero (static, no scrolling).
+export const INFO_STRIP = ['Indian & Arabian Cuisine', 'Order online', 'Pickup only', 'Pay by bank transfer or at pickup'];
+
+// Pairs a branded category name with a plain label customers already understand (e.g. 'Breads').
+// Key = the category's SLUG (Admin > Categories). Value = the familiar label.
+// Left empty on purpose: fill it in once the owner confirms what each branded name covers.
+// Example:  'roti-station': 'Breads',
+export const CATEGORY_HINTS: Record<string, string> = {};
 
 export const STEPS = [
   { title: 'Choose your meal', text: 'Browse the menu, pick your favourites and any extras.' },

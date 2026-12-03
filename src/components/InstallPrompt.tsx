@@ -43,8 +43,8 @@ export function InstallPrompt() {
   const install = async () => { if (evt.current) { await evt.current.prompt(); evt.current = null; } dismiss(); };
 
   return (
-    <div role="dialog" aria-label="Add to home screen" className="fixed inset-x-3 bottom-24 z-[60] rounded-3xl border-2 border-ink bg-paper p-4 shadow-[5px_5px_0_0_#111] sm:inset-x-auto sm:bottom-6 sm:right-6 sm:max-w-sm">
-      <button type="button" onClick={dismiss} aria-label="Close" className="absolute right-3 top-3 text-ink/50 hover:text-ink"><X size={18} /></button>
+    <div role="dialog" aria-label="Add to home screen" className="fixed inset-x-3 bottom-24 z-[60] rounded-2xl border-2 border-ink bg-paper p-4  sm:inset-x-auto sm:bottom-6 sm:right-6 sm:max-w-sm">
+      <button type="button" onClick={dismiss} aria-label="Close" className="absolute right-3 top-3 text-ink/70 hover:text-ink"><X size={18} /></button>
       <div className="flex gap-3">
         <Image src="/icons/icon-192.png" alt="" width={52} height={52} className="h-[52px] w-[52px] shrink-0 rounded-2xl border-2 border-ink" />
         <div className="pr-5">

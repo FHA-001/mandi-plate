@@ -1,10 +1,10 @@
 'use client';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Search } from 'lucide-react';
 import { DishCard } from './DishCard';
 import dynamic from 'next/dynamic';
+import { CATEGORY_HINTS } from '@/config/content';
 import { cx } from '@/lib/format';
 import type { Category, MenuItem } from '@/types';
 
@@ -15,7 +15,6 @@ export function MenuBrowser({
 }: {
   categories: Category[]; items: MenuItem[]; limit?: number; searchable?: boolean; stickyChips?: boolean;
 }) {
-  const uid = useId();
   const [active, setActive] = useState<string>('all');
   const [q, setQ] = useState('');
   const [selected, setSelected] = useState<MenuItem | null>(null);
@@ -30,66 +29,67 @@ export function MenuBrowser({
     return limit ? list.slice(0, limit) : list;
   }, [items, active, q, limit]);
 
-  const chips = [{ id: 'all', name: 'All' }, ...categories.map((c) => ({ id: c.id, name: c.name }))];
+  const chips = [{ id: 'all', name: 'All', hint: '' }, ...categories.map((c) => ({ id: c.id, name: c.name, hint: CATEGORY_HINTS[c.slug] ?? '' }))];
+  const filtering = active !== 'all' || q.trim() !== '';
+  const clear = () => { setActive('all'); setQ(''); };
 
   return (
     <div>
-      <div className={cx(stickyChips && 'glass-strong sticky top-20 z-30 -mx-2 rounded-3xl px-3 py-3')}>
+      {/* The filter bar is the only frosted-glass element on the menu page. */}
+      <div className={cx(stickyChips && 'glass-strong sticky top-20 z-30 -mx-2 rounded-2xl px-3 py-3')}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div role="tablist" aria-label="Menu categories" className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+          <div role="group" aria-label="Menu categories" className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
             {chips.map((c) => {
               const on = active === c.id;
               return (
                 <button
-                  key={c.id} type="button" role="tab" aria-selected={on} onClick={() => setActive(c.id)}
-                  className="relative shrink-0 rounded-full border-2 border-ink bg-paper px-5 py-2 text-sm font-semibold transition hover:bg-sun focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
-                >
-                  {on && (
-                    <motion.span layoutId={`chip-${uid}`} transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                      className="absolute -inset-0.5 rounded-full bg-ink" />
+                  key={c.id} type="button" aria-pressed={on} onClick={() => setActive(c.id)}
+                  className={cx(
+                    'chip shrink-0 rounded-full border-2 border-ink px-5 py-2 text-left text-sm font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2',
+                    on ? 'bg-ink text-sun' : 'bg-paper hover:bg-sun',
                   )}
-                  <span className={cx('relative', on && 'text-sun')}>{c.name}</span>
+                >
+                  {c.name}
+                  {c.hint && <span className="block text-[11px] font-medium opacity-75">{c.hint}</span>}
                 </button>
               );
             })}
           </div>
           {searchable && (
-            <label className="flex items-center gap-2 rounded-full border-2 border-ink bg-paper px-4 py-2 sm:w-64">
-              <Search size={16} className="text-ink/50" />
+            <label className="flex items-center gap-2 rounded-full border-2 border-ink bg-paper px-4 py-2 focus-within:ring-2 focus-within:ring-ink focus-within:ring-offset-2 sm:w-64">
+              <Search size={16} className="text-ink/60" aria-hidden />
               <span className="sr-only">Search the menu</span>
               <input
-                value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search meals"
-                className="w-full bg-transparent text-sm placeholder:text-ink/40 focus:outline-none"
+                type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search meals" enterKeyHint="search"
+                className="w-full bg-transparent text-sm placeholder:text-ink/55 focus:outline-none"
               />
             </label>
           )}
         </div>
       </div>
 
+      <p className={cx('mt-4 text-sm text-ink/70', !filtering && 'sr-only')} role="status" aria-live="polite">
+        {filtered.length} {filtered.length === 1 ? 'dish' : 'dishes'}
+        {filtering && <> · <button type="button" onClick={clear} className="font-semibold underline">Clear filters</button></>}
+      </p>
+
       {filtered.length === 0 ? (
-        <div className="mt-8 rounded-3xl border-2 border-dashed border-ink/30 p-10 text-center">
+        <div className="mt-4 rounded-2xl border-2 border-dashed border-ink/30 p-10 text-center">
           <p className="font-display text-3xl">Nothing here yet</p>
-          <p className="mt-2 text-sm text-ink/60">Try another category or clear your search.</p>
+          <p className="mt-2 text-sm text-ink/70">Try another category or clear your search.</p>
+          <button type="button" onClick={clear} className="btn btn-outline mt-5">Show all dishes</button>
         </div>
       ) : (
-        <motion.div layout className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <AnimatePresence mode="popLayout">
-            {filtered.map((item) => (
-              <motion.div key={item.id} layout
-                initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.3 }}>
-                <DishCard item={item} onSelect={setSelected} />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          {filtered.map((item) => <DishCard key={item.id} item={item} onSelect={setSelected} />)}
+        </div>
       )}
 
       {selected && <ItemSheet item={selected} onClose={() => setSelected(null)} />}
 
       {limit && items.length > limit && (
         <div className="mt-10 text-center">
-          <Link href="/menu" className="btn btn-dark">View full menu <ArrowRight size={16} /></Link>
+          <Link href="/menu" className="btn btn-dark">View full menu <ArrowRight size={16} aria-hidden /></Link>
         </div>
       )}
     </div>
